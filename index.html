@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión ASD: Métodos de Párrafo y Comprensión Crítica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            background-image: radial-gradient(#1e293b 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #f8fafc;
+        }
+        
+        .typewriter-font {
+            font-family: 'Special Elite', monospace;
+        }
+
+        .dossier-card {
+            background-color: #fdfbf7;
+            background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+            color: #1e293b;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+            border: 1px solid #e2e8f0;
+        }
+
+        .stamp {
+            font-family: 'Special Elite', monospace;
+            color: #dc2626;
+            border: 4px solid #dc2626;
+            transform: rotate(-12deg);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            opacity: 0.85;
+            display: inline-block;
+        }
+
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        
+        .option-btn:hover {
+            transform: translateX(5px);
+            background-color: #f1f5f9;
+        }
+
+        .option-btn.selected {
+            background-color: #0284c7;
+            color: white;
+            border-color: #0369a1;
+        }
+
+        .hidden-screen {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- PANTALLA 1: INICIO (LOGIN) -->
+    <div id="screen-start" class="dossier-card w-full max-w-lg rounded-xl p-8 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-2 bg-emerald-600"></div>
+        <div class="absolute top-0 right-8 w-16 h-8 bg-emerald-600 flex items-center justify-center rounded-b-lg shadow-md">
+            <i class="fas fa-book-open text-white text-xl"></i>
+        </div>
+        
+        <div class="text-center mt-6 mb-8">
+            <i class="fas fa-microscope text-5xl text-slate-700 mb-4"></i>
+            <h1 class="text-3xl font-bold typewriter-font uppercase tracking-wider text-slate-800">Agencia ASD</h1>
+            <p class="text-slate-500 text-xs mt-1 uppercase font-semibold tracking-widest">División de Redacción y Comprensión Crítica</p>
+        </div>
+
+        <div class="space-y-6">
+            <div class="bg-slate-100 p-4 rounded-lg border border-slate-200">
+                <p class="text-sm text-slate-700 mb-2 typewriter-font">
+                    <strong class="text-emerald-700">MISIÓN ACADÉMICA:</strong> Aspirante, evalúe las evidencias textuales. Deberá identificar métodos de desarrollo (Problema-Solución, Comparación, Causa-Efecto, etc.) y demostrar lectura crítica.
+                </p>
+            </div>
+
+            <div>
+                <label for="playerName" class="block text-sm font-bold text-slate-700 mb-2 uppercase">Nombre del Aspirante:</label>
+                <input type="text" id="playerName" class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 focus:border-emerald-600 focus:ring-0 outline-none transition-colors text-slate-800 font-medium" placeholder="Escribe tu nombre y apellido" autocomplete="off">
+                <p id="nameError" class="text-red-500 text-xs mt-1 hidden">Debe ingresar su nombre para continuar.</p>
+            </div>
+
+            <button onclick="startGame()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 uppercase tracking-wide">
+                <i class="fas fa-fingerprint"></i> Iniciar Evaluación
+            </button>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2: JUEGO (PREGUNTAS) -->
+    <div id="screen-game" class="w-full max-w-2xl hidden-screen">
+        <!-- Barra de estado superior -->
+        <div class="flex justify-between items-center mb-4 text-emerald-400 font-mono text-sm">
+            <div class="flex items-center gap-2 bg-slate-800 px-3 py-1 rounded-full border border-slate-700 shadow">
+                <i class="fas fa-user-check"></i> <span id="display-name" class="uppercase font-bold">Agente</span>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-800 px-3 py-1 rounded-full border border-slate-700 shadow">
+                <i class="fas fa-layer-group"></i> Expediente <span id="current-question-num">1</span>/10
+            </div>
+        </div>
+
+        <div class="dossier-card rounded-xl p-6 md:p-8 relative">
+            <!-- Barra de progreso -->
+            <div class="w-full bg-slate-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-emerald-600 h-2.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+
+            <!-- Contenedor de la pregunta -->
+            <div id="question-container" class="min-h-[260px]">
+                <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Análisis de Caso</h2>
+                <p id="question-text" class="text-lg md:text-xl font-bold text-slate-800 mb-6 typewriter-font leading-relaxed"></p>
+
+                <!-- Opciones -->
+                <div id="options-container" class="space-y-3">
+                    <!-- Los botones se generan con JS -->
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-8 rounded-lg shadow transition-colors flex items-center gap-2 opacity-50 cursor-not-allowed" disabled>
+                    Confirmar y Continuar <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 3: RESULTADOS (NOTA FINAL) -->
+    <div id="screen-result" class="dossier-card w-full max-w-lg rounded-xl p-8 relative hidden-screen">
+        <div class="absolute inset-0 border-8 border-double border-slate-200 m-2 rounded-lg pointer-events-none"></div>
+        
+        <div class="text-center z-10 relative">
+            <i class="fas fa-award text-6xl text-emerald-600 mb-4"></i>
+            <h2 class="text-2xl font-bold uppercase text-slate-800 mb-2">Dictamen de Evaluación</h2>
+            <p class="text-slate-500 mb-6 typewriter-font">Academias Sabatinas Departamentales (ASD)</p>
+            
+            <div class="bg-slate-100 p-6 rounded-lg border border-slate-200 mb-6 relative overflow-hidden">
+                <div id="stamp-result" class="absolute top-2 right-2 stamp text-xl font-bold opacity-30">EVALUADO</div>
+                
+                <div class="text-left space-y-4 relative z-10">
+                    <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Investigador Textual:</p>
+                    <p id="result-name" class="text-xl font-bold text-slate-800 typewriter-font border-b border-slate-300 pb-1"></p>
+                    
+                    <div class="flex justify-between items-end mt-4">
+                        <div>
+                            <p class="text-xs text-slate-500 uppercase font-bold tracking-wider">Calificación Oficial:</p>
+                            <p class="text-5xl font-black text-slate-800 mt-1"><span id="result-score">0</span><span class="text-2xl text-slate-400">/10</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 p-4 rounded-lg text-sm font-semibold mb-6 flex items-center gap-3">
+                <i class="fas fa-camera text-2xl text-emerald-600"></i>
+                <p class="text-left leading-snug">¡Misión completada! Toma una captura de pantalla de este dictamen y preséntalo a tu docente instructor.</p>
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-4 rounded-lg transition-colors text-sm uppercase tracking-wider">
+                <i class="fas fa-redo mr-2"></i> Realizar un nuevo intento
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ESTADO DEL JUEGO
+        let state = {
+            playerName: "",
+            currentQuestionIndex: 0,
+            score: 0,
+            selectedOptionIndex: null
+        };
+
+        // BASE DE DATOS DE PREGUNTAS (Estrictamente basada en la Guía J3 Nivel 4 y 5)
+        const questions = [
+            {
+                text: "En la actividad 'El Intruso Científico', analizamos 5 fragmentos. ¿Cuál es la diferencia primordial entre los párrafos expositivos y los argumentativos?",
+                options: [
+                    "Los expositivos informan de manera objetiva sin emitir juicios; los argumentativos defienden una postura o intentan persuadir.",
+                    "Los expositivos solo se usan en física y química; los argumentativos en historia.",
+                    "Los expositivos tienen ideas secundarias, mientras que los argumentativos carecen de ellas."
+                ],
+                correctAnswer: 0
+            },
+            {
+                text: "NIVEL LITERAL: Según el texto del agua en Marte, si todo el hielo marciano se fundiera a estado líquido, ¿qué profundidad de agua cubriría el planeta?",
+                options: [
+                    "Cubriría únicamente el casquete polar norte con 15 metros.",
+                    "Cubriría la totalidad del planeta a una profundidad de 35 metros.",
+                    "Cubriría la mitad del planeta con una profundidad de 50 metros."
+                ],
+                correctAnswer: 1
+            },
+            {
+                text: "NIVEL INFERENCIAL: ¿Por qué la biorremediación (procesos biológicos) es una alternativa necesaria frente a los métodos térmicos o químicos tradicionales para degradar plásticos?",
+                options: [
+                    "Porque los métodos biológicos son más rápidos y no requieren ningún estudio previo.",
+                    "Porque los métodos tradicionales dañan el entorno y los plásticos tienen enlaces químicos muy resistentes que requieren biotecnología limpia (enzimas/microorganismos).",
+                    "Porque el petróleo del que provienen los plásticos se evapora fácilmente al contacto con bacterias."
+                ],
+                correctAnswer: 1
+            },
+            {
+                text: "NIVEL CRÍTICO: Considerando que las naciones con menos recursos son más vulnerables al cambio climático pese a contribuir menos al problema, ¿qué principio de justicia climática deberían priorizar los países desarrollados?",
+                options: [
+                    "Exigir multas iguales a todos los países del mundo por sus emisiones de CO2.",
+                    "Reconocer las emisiones históricas y proporcionar apoyo financiero y técnico para adaptación y mitigación a las naciones más vulnerables.",
+                    "Trasladar las industrias contaminantes hacia países en desarrollo para equilibrar la economía."
+                ],
+                correctAnswer: 1
+            },
+            {
+                text: "Analiza el método de este párrafo: 'La creciente contaminación plástica en los océanos amenaza a la fauna. Una respuesta eficaz es implementar regulaciones estrictas y fomentar la innovación en materiales biodegradables'.",
+                options: [
+                    "Problema - Solución",
+                    "Causa - Efecto",
+                    "Secuencia temporal"
+                ],
+                correctAnswer: 0
+            },
+            {
+                text: "¿Qué método de desarrollo se emplea cuando se examinan las similitudes y diferencias entre dos elementos (ej. contrastar el sabor, altitud y cafeína del café arábico con el café robusta)?",
+                options: [
+                    "Enumeración descriptiva",
+                    "Comparación",
+                    "Problema - Solución"
+                ],
+                correctAnswer: 1
+            },
+            {
+                text: "Expediente #7: 'La deforestación reduce la absorción de dióxido de carbono, lo que contribuye al aumento del efecto invernadero. Además, provoca la pérdida de biodiversidad y erosión del suelo'. ¿Qué método utiliza?",
+                options: [
+                    "Causa - Efecto",
+                    "Comparación",
+                    "Secuencia temporal"
+                ],
+                correctAnswer: 0
+            },
+            {
+                text: "Si redactamos los pasos para preparar un café de filtro empleando conectores como 'Primero', 'Luego', 'Después' y 'Finalmente', estamos aplicando el método de:",
+                options: [
+                    "Enumeración descriptiva",
+                    "Problema - Solución",
+                    "Secuencia temporal"
+                ],
+                correctAnswer: 2
+            },
+            {
+                text: "Cuando un párrafo presenta una lista de elementos (ej. hibiscos rojos, orquídeas moradas, plumerías aromáticas) y proporciona detalles para que el lector pueda visualizarlos mejor, se trata de:",
+                options: [
+                    "Causa - Efecto",
+                    "Enumeración descriptiva",
+                    "Párrafo inductivo"
+                ],
+                correctAnswer: 1
+            },
+            {
+                text: "En el Taller de Escritura Expositiva del portador, ¿cuál es la estructura recomendada para redactar un texto expositivo completo y coherente?",
+                options: [
+                    "1 párrafo de introducción, 2 párrafos de desarrollo (subtemas) y 1 párrafo de conclusión.",
+                    "2 párrafos argumentativos y 2 de opinión personal.",
+                    "3 párrafos de secuencia temporal sin conclusión."
+                ],
+                correctAnswer: 0
+            }
+        ];
+
+        function startGame() {
+            const nameInput = document.getElementById('playerName').value.trim();
+            const errorMsg = document.getElementById('nameError');
+            
+            if (nameInput === "") {
+                errorMsg.classList.remove('hidden');
+                document.getElementById('playerName').classList.add('border-red-500');
+                return;
+            }
+
+            state.playerName = nameInput;
+            document.getElementById('display-name').innerText = nameInput;
+            
+            document.getElementById('screen-start').classList.add('hidden-screen');
+            document.getElementById('screen-game').classList.remove('hidden-screen');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[state.currentQuestionIndex];
+            state.selectedOptionIndex = null;
+            
+            document.getElementById('current-question-num').innerText = state.currentQuestionIndex + 1;
+            document.getElementById('progress-bar').style.width = `${((state.currentQuestionIndex + 1) / questions.length) * 100}%`;
+            
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = true;
+            nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            document.getElementById('question-text').innerText = q.text;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left px-5 py-4 rounded-lg border-2 border-slate-200 text-slate-700 font-medium hover:border-emerald-600 flex items-center gap-3 bg-white';
+                btn.innerHTML = `<span class="w-8 h-8 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center font-bold text-slate-500 text-sm shrink-0">${String.fromCharCode(65 + index)}</span> <span class="leading-snug">${option}</span>`;
+                btn.onclick = () => selectOption(index);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(index) {
+            state.selectedOptionIndex = index;
+            
+            const buttons = document.getElementById('options-container').querySelectorAll('button');
+            buttons.forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.add('selected');
+                    btn.classList.remove('border-slate-200');
+                    btn.querySelector('span').classList.add('bg-emerald-600', 'text-white', 'border-emerald-700');
+                    btn.querySelector('span').classList.remove('bg-slate-100', 'text-slate-500', 'border-slate-300');
+                } else {
+                    btn.classList.remove('selected');
+                    btn.classList.add('border-slate-200');
+                    btn.querySelector('span').classList.remove('bg-emerald-600', 'text-white', 'border-emerald-700');
+                    btn.querySelector('span').classList.add('bg-slate-100', 'text-slate-500', 'border-slate-300');
+                }
+            });
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        function nextQuestion() {
+            const q = questions[state.currentQuestionIndex];
+            if (state.selectedOptionIndex === q.correctAnswer) {
+                state.score++;
+            }
+
+            state.currentQuestionIndex++;
+
+            if (state.currentQuestionIndex >= questions.length) {
+                showResults();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('screen-game').classList.add('hidden-screen');
+            document.getElementById('screen-result').classList.remove('hidden-screen');
+
+            document.getElementById('result-name').innerText = state.playerName;
+            document.getElementById('result-score').innerText = state.score;
+
+            const stamp = document.getElementById('stamp-result');
+            if(state.score >= 8) {
+                stamp.innerText = "EXCELENCIA CRÍTICA";
+                stamp.className = "absolute top-4 right-2 stamp text-xl font-bold opacity-60 border-emerald-600 text-emerald-600";
+            } else if (state.score >= 6) {
+                stamp.innerText = "COMPRENSIÓN APROBADA";
+                stamp.className = "absolute top-4 right-2 stamp text-xl font-bold opacity-60 border-blue-600 text-blue-600";
+            } else {
+                stamp.innerText = "REFLEXIÓN REQUERIDA";
+                stamp.className = "absolute top-4 right-2 stamp text-xl font-bold opacity-60 border-red-600 text-red-600";
+            }
+        }
+    </script>
+</body>
+</html>
